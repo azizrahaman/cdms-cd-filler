@@ -1,0 +1,115 @@
+#cdf-panel {
+  position: fixed; top: 64px; right: 10px; z-index: 999999;
+  width: 340px; max-width: calc(100vw - 20px);
+  /* v1.10.1: ছোট স্ক্রিনে প্যানেল যেন স্ক্রিনের বাইরে না যায় — উচ্চতা
+     স্ক্রিনের মধ্যে বাঁধা, ভেতরের অংশ স্ক্রল হয়, header সবসময় ওপরে থাকে */
+  max-height: calc(100vh - 74px); display: flex; flex-direction: column;
+  background: #ffffff; border: 1px solid #14532d; border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(0,0,0,.28); font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  font-size: 14px; color: #222; overflow: hidden;
+}
+#cdf-panel.cdf-min { width: auto; opacity: .94; }
+#cdf-panel.cdf-min #cdf-head { cursor: pointer; }
+#cdf-head {
+  background: linear-gradient(180deg, #1e7a4c, #14532d); color: #fff; padding: 7px 10px; font-weight: 700;
+  display: flex; justify-content: space-between; align-items: center; letter-spacing: .2px;
+  cursor: move; user-select: none; flex: 0 0 auto;
+}
+#cdf-ver { font-weight: 400; font-size: 11px; opacity: .85; margin-left: 6px; }
+#cdf-min { background: transparent; border: 1px solid rgba(255,255,255,.7); color: #fff; border-radius: 4px; cursor: pointer; padding: 0 7px; }
+/* v1.11.5: developer credit card (opener lives in the settings box since v1.11.6) */
+#cdf-about {
+  position: absolute; inset: 0; z-index: 5; display: none;
+  align-items: center; justify-content: center; background: rgba(10, 30, 18, .45);
+}
+.cdf-about-card {
+  background: #fff; border-radius: 12px; padding: 18px 20px; width: 84%;
+  text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+.cdf-about-title { font-size: 17px; font-weight: 800; color: #14532d; margin-bottom: 10px; }
+.cdf-about-line { margin-top: 10px; color: #555; font-size: 12.5px; }
+.cdf-about-name { font-size: 16.5px; font-weight: 700; color: #1b6e4b; margin-top: 2px; }
+.cdf-about-sub { font-size: 12.5px; color: #444; line-height: 1.5; }
+.cdf-about-foot { margin-top: 12px; font-size: 11.5px; color: #777; }
+#cdf-about-close {
+  margin-top: 12px; background: #1b6e4b; color: #fff; border: 0; border-radius: 7px;
+  padding: 6px 18px; cursor: pointer; font-family: inherit; font-size: 13.5px;
+}
+#cdf-body { padding: 9px 10px 10px; overflow-y: auto; min-height: 0; flex: 1 1 auto; scrollbar-width: thin; }
+#cdf-body label { display: block; margin: 6px 0 3px; font-weight: 600; }
+#cdf-body label.cdf-check { font-weight: 400; }
+#cdf-draft, #cdf-wit, #cdf-conv-text {
+  width: 100%; box-sizing: border-box; font-family: inherit; font-size: 13.5px;
+  border: 1px solid #b9cdc2; border-radius: 6px; padding: 6px; resize: vertical;
+}
+#cdf-draft:focus, #cdf-wit:focus, #cdf-conv-text:focus { outline: 2px solid #1e7a4c33; border-color: #1e7a4c; }
+/* v1.11: Word রূপান্তর ট্যাব */
+#cdf-conv-file { margin: 2px 0 8px; font-size: 13px; max-width: 100%; }
+.cdf-conv-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 2px;
+  border-top: 1px solid #d8e0da; font-size: 13.5px;
+}
+.cdf-conv-item span { flex: 1; }
+.cdf-conv-item button {
+  background: #1b6e4b; color: #fff; border: 0; border-radius: 6px;
+  padding: 5px 10px; cursor: pointer; font-family: inherit; font-size: 13px; white-space: nowrap;
+}
+.cdf-conv-item button:hover { background: #14532d; }
+.cdf-conv-item button.cdf-conv-del {
+  background: #fdf0f0; color: #a33; border: 1px solid #e5c4c4; padding: 5px 8px;
+}
+.cdf-conv-item button.cdf-conv-del:hover { background: #fbe3e3; }
+.cdf-tabs { display: flex; gap: 6px; margin-bottom: 4px; }
+.cdf-tab {
+  flex: 1; padding: 5px 0; border-radius: 6px; border: 1px solid #b9cdc2; background: #eef2f0;
+  color: #44604f; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 600;
+}
+.cdf-tab.cdf-on { background: #1b6e4b; border-color: #1b6e4b; color: #fff; }
+#cdf-pgid { border: 1px solid #b9cdc2; border-radius: 5px; padding: 4px 6px; font-family: inherit; }
+.cdf-row { display: flex; gap: 6px; align-items: center; margin: 8px 0 4px; flex-wrap: wrap; }
+.cdf-row button {
+  background: #1b6e4b; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-family: inherit; font-size: 14px;
+}
+.cdf-row button:hover:not(:disabled) { background: #14532d; }
+.cdf-row button:disabled { background: #9db8ab; cursor: default; }
+#cdf-stop { background: #b03a2e; }
+#cdf-stop:hover:not(:disabled) { background: #8e2f24; }
+.cdf-row button.cdf-clear { background: #dc2626; margin-left: auto; }
+.cdf-row button.cdf-clear:hover:not(:disabled) { background: #991b1b; }
+.cdf-note { font-size: 12.5px; color: #555; margin-top: 5px; white-space: pre-wrap; }
+#cdf-progress { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+#cdf-progress:empty { display: none; }
+.cdf-chip {
+  min-width: 26px; text-align: center; padding: 2px 6px; border-radius: 999px;
+  background: #eef2f0; border: 1px solid #c3d2c9; color: #44604f; font-size: 13px;
+  cursor: pointer;
+}
+.cdf-chip.cdf-active { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+.cdf-chip.cdf-done { background: #dcfce7; border-color: #22c55e; color: #166534; }
+.cdf-chip.cdf-fail { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+#cdf-status {
+  margin-top: 7px; padding: 6px 8px; background: #f6f8f7; border: 1px solid #e0e7e2;
+  border-radius: 6px; font-size: 13.5px; min-height: 18px;
+}
+#cdf-status.cdf-err { background: #fdf1f0; border-color: #efb3ae; color: #8e2f24; }
+#cdf-logwrap { margin-top: 6px; font-size: 12px; color: #44604f; }
+#cdf-logwrap summary { cursor: pointer; }
+#cdf-logbox { max-height: 110px; overflow: auto; margin-top: 4px; padding: 5px 7px; background: #f6f8f7; border: 1px solid #e0e7e2; border-radius: 6px; font-size: 12px; white-space: pre-wrap; }
+#cdf-logbox div { padding: 1px 0; border-bottom: 1px dotted #e0e7e2; }
+#cdf-logbox:empty { display: none; }
+#cdf-steps { display: flex; gap: 4px; margin: 6px 0 2px; }
+#cdf-steps span { flex: 1; text-align: center; padding: 3px 2px; border-radius: 6px; background: #eef2f0; border: 1px solid #c3d2c9; color: #44604f; font-size: 12px; }
+#cdf-steps span.cdf-step-on { background: #1b6e4b; color: #fff; border-color: #1b6e4b; font-weight: 700; }
+#cdf-set-officer, #cdf-set-bp { width: 100%; box-sizing: border-box; border: 1px solid #b9cdc2; border-radius: 5px; padding: 4px 6px; font-family: inherit; font-size: 13.5px; }
+
+/* v1.7.2: প্রিন্টে ফিলারের প্যানেল আসবে না (মিনিমাইজ থাকলেও) */
+@media print {
+  #cdf-panel { display: none !important; }
+  .cdf-ddbox { display: none !important; }
+}
+
+/* v1.8: বড় ড্রপডাউনের খোঁজার বাক্স */
+.cdf-ddbox { display: flex; gap: 4px; align-items: center; margin: 2px 0; max-width: 420px; }
+.cdf-ddq { flex: 1; min-width: 90px; padding: 3px 6px; border: 1px solid #1b6e4b; border-radius: 5px; font-size: 12.5px; font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif; }
+.cdf-ddn { font-size: 11px; color: #44604f; white-space: nowrap; }
+.cdf-ddx { border: 1px solid #b9cdc2; background: #eef2f0; border-radius: 5px; cursor: pointer; padding: 2px 7px; font-size: 12px; }

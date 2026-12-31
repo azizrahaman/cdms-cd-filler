@@ -1,0 +1,38 @@
+{
+ "action": {
+  "default_title": "CDMS CD Filler"
+ },
+ "content_scripts": [
+  {
+   "js": [
+    "bridge.js"
+   ],
+   "matches": [
+    "https://cdms.police.gov.bd/*"
+   ],
+   "run_at": "document_idle",
+   "world": "MAIN"
+  },
+  {
+   "css": [
+    "filler.css"
+   ],
+   "js": [
+    "parser.js",
+    "converter.js",
+    "filler.js"
+   ],
+   "matches": [
+    "https://cdms.police.gov.bd/*"
+   ],
+   "run_at": "document_idle"
+  }
+ ],
+ "description": "একবারে পুরো কেস ডায়েরীর খসড়া পেস্ট করলে CDMS-এর এন্ট্রি ফরমে একে একে এন্ট্রি বসায়, ফরম্যাট ঠিক করে ও Save যাচাই করে। Confirm/Send to Court কখনো চাপে না। সম্পূর্ণ অফলাইন।",
+ "manifest_version": 3,
+ "name": "CDMS CD Filler",
+ "permissions": [
+  "storage"
+ ],
+ "version": "1.11.8"
+}
