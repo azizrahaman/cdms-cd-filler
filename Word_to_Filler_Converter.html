@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word → CD Filler কনভার্টার</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", sans-serif;
+         margin: 0; background: #f2f4f3; color: #1c2420; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 18px 14px 40px; }
+  h1 { font-size: 22px; margin: 6px 0 4px; }
+  .sub { color: #4a5a52; font-size: 14px; margin-bottom: 16px; }
+  .offline { display: inline-block; background: #e2f2e6; color: #14532d; border: 1px solid #9ed3ab;
+             border-radius: 20px; padding: 2px 10px; font-size: 13px; margin-left: 6px; }
+  #drop { border: 2px dashed #7a9a86; border-radius: 12px; background: #fff; text-align: center;
+          padding: 34px 16px; cursor: pointer; font-size: 16px; }
+  #drop.over { background: #eaf5ee; border-color: #2e7d46; }
+  #drop .big { font-size: 19px; font-weight: 700; }
+  #drop .small { color: #5a6a61; font-size: 13.5px; margin-top: 6px; }
+  .pastebox { background: #fff; border: 1px solid #d8e0da; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+  .pastebox .pb-title { font-weight: 700; font-size: 15.5px; margin-bottom: 8px; }
+  .pastebox textarea { width: 100%; font: inherit; font-size: 14px; border: 1px solid #b9c8bd; border-radius: 8px;
+                       padding: 9px 10px; resize: vertical; background: #fbfcfb; }
+  .pastebox .pb-row { margin-top: 9px; }
+  .pastebox .status { margin-left: 4px; }
+  .fileblock { background: #fff; border: 1px solid #d8e0da; border-radius: 12px;
+               padding: 14px 16px; margin-top: 16px; }
+  .fileblock h2 { font-size: 16.5px; margin: 0 0 6px; word-break: break-all; }
+  .secthead { display: flex; align-items: flex-start; gap: 8px; }
+  .secthead h2 { flex: 1; }
+  .delbtn { background: #fdf0f0; color: #a33; border: 1px solid #e5c4c4; border-radius: 8px;
+    padding: 3px 10px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .delbtn:hover { background: #fbe3e3; }
+  #clearBar { display: none; margin: 4px 0 10px; text-align: right; }
+  #clearAllBtn { background: #fdf0f0; color: #a33; border: 1px solid #e5c4c4; border-radius: 8px;
+    padding: 6px 14px; font-size: 14px; cursor: pointer; }
+  #clearAllBtn:hover { background: #fbe3e3; }
+  .status { font-size: 14.5px; color: #33503e; }
+  .status.err { color: #a12622; }
+  .card { border: 1px solid #e0e6e1; border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: #fbfcfb; }
+  .card .meta { font-size: 14px; color: #41534a; margin: 2px 0 8px; }
+  .card .fname { font-weight: 700; font-size: 14.5px; word-break: break-all; }
+  .warn { color: #a12622; font-weight: 700; }
+  button { font: inherit; font-size: 14px; border: 1px solid #2e7d46; background: #2e7d46; color: #fff;
+           border-radius: 8px; padding: 6px 14px; cursor: pointer; margin-right: 8px; }
+  button.ghost { background: #fff; color: #2e7d46; }
+  button:active { transform: translateY(1px); }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; font-size: 13.5px; color: #2e7d46; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #f4f6f4; border: 1px solid #e0e6e1;
+        border-radius: 8px; padding: 10px; font-size: 13px; max-height: 260px; overflow: auto; }
+  .howto { background: #fff; border: 1px solid #d8e0da; border-radius: 12px; padding: 6px 16px; margin-top: 16px; font-size: 14.5px; }
+  .howto li { margin: 5px 0; }
+  .sel { display: block; font-size: 13.5px; color: #41534a; margin-bottom: 5px; cursor: pointer; }
+  .sel input { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; }
+  .pickrow { font-size: 14px; margin-top: 12px; color: #41534a; }
+  .pickrow button, .actrow button { font-size: 13px; padding: 4px 10px; margin: 2px 2px 2px 0; }
+  .actrow { margin-top: 12px; font-size: 14.5px; }
+  .actrow button:disabled { opacity: 0.45; cursor: default; }
+  .foot { color: #77857c; font-size: 12.5px; margin-top: 18px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Word → CD Filler কনভার্টার <span class="offline">সম্পূর্ণ অফলাইন</span></h1>
+  <div class="sub">CDMS-এর ছাপানো (print) ফরম্যাটের সিডি ও ১৬১ জবানবন্দির Word ফাইল থেকে CD Filler-এ পেস্ট করার মতো লেখা বানায়।
+  ফাইল কোথাও আপলোড হয় না — সব কাজ আপনার ব্রাউজারেই হয়।</div>
+
+  <div id="drop">
+    <div class="big">📄 Word ফাইল (.docx) এখানে ছেড়ে দিন, অথবা ক্লিক করে বেছে নিন</div>
+    <div class="small">একসাথে একাধিক ফাইল দেওয়া যায়</div>
+  </div>
+  <input type="file" id="fileInput" accept=".docx" multiple hidden>
+
+  <div class="pastebox">
+    <div class="pb-title">✂️ অথবা Word থেকে লেখা কপি করে এখানে পেস্ট করুন</div>
+    <textarea id="pasteText" rows="7" placeholder="সিডি হলে Word-এর টেবিল থেকে পুরো সিডিটা (সূত্রসহ) কপি করে আনুন। সাক্ষীর জবানবন্দি হলে সূত্রসহ পুরোটা। তারপর 'রূপান্তর করো' চাপুন।"></textarea>
+    <div class="pb-row">
+      <button id="pasteBtn">রূপান্তর করো</button>
+      <span id="pasteMsg" class="status"></span>
+    </div>
+  </div>
+
+  <div id="clearBar"><button id="clearAllBtn" type="button">🗑 সব ফলাফল মুছে ফেলুন</button></div>
+  <div id="results"></div>
+
+  <div class="howto">
+    <details>
+      <summary>ব্যবহারবিধি</summary>
+      <ol>
+        <li>সিডির জন্য: কার্ডের <b>কপি</b> চাপুন → CD Filler-এর "সিডি এন্ট্রি" বাক্সে পেস্ট → <b>যাচাই</b> → <b>এন্ট্রি ভরো</b>। একবারে একটা সিডি।</li>
+        <li>১৬১-এর জন্য: সাক্ষীর কার্ডের <b>কপি</b> চাপুন → Filler-এর "১৬১ সহায়ক" বাক্সে পেস্ট → <b>যাচাই</b> → ধাপে ধাপে "এই ধাপের ঘর ভরো"।</li>
+        <li>বড় ফাইলে শুধু শেষের কয়েকটা লাগলে: <b>"শেষের ১টি / ২টি / ৩টি"</b> বোতামে এক ক্লিকে বাছাই করুন (আলাদা করেও কার্ডে টিক দেওয়া যায়) → নিচের <b>ZIP ডাউনলোড</b> বোতামে শুধু বাছাই করাগুলোই নামবে — প্রতি সিডি আলাদা .txt, বাছাই করা সাক্ষীরা এক ফাইলে (161_Blocks.txt)।</li>
+        <li>ফাইল না দিয়েও চলবে: Word থেকে লেখা কপি করে <b>পেস্ট বাক্সে</b> দিলেও রূপান্তর হয় — সিডি হলে টেবিল থেকে সূত্রসহ পুরো সিডিটা, জবানবন্দি হলে সূত্র লাইনসহ পুরোটা কপি করুন (সূত্র লাইনটা যেন ভেঙে না যায়)। শুধু এন্ট্রির টেবিলটা কপি করলেও চলবে — তখন <b>"হেডারছাড়া এন্ট্রি"</b> কার্ড আসবে, শুধু এন্ট্রিগুলো নিয়ে; CDMS-এ সিডি তৈরি থাকলে ওই লেখা সরাসরি Filler-এর সিডি বাক্সে বসালেই এন্ট্রি ভরা যাবে।</li>
+        <li>যেসব সাক্ষীর একটাই ঠিকানা ছিল, বর্তমান ও স্থায়ী — দুটোতেই সেটাই বসানো হয়েছে। ভরার সময় দেখে নিন।</li>
+        <li>পুলিশ সাক্ষীদের পিতা/বয়স মূল কাগজে থাকে না; বিপি নম্বর ব্লকে আলাদা লাইনে থাকে (Filler ওটা নেয় না, ব্যক্তি এন্ট্রির সময় কাজে লাগতে পারে)।</li>
+        <li>হাতে বানানো টেবিলের খসড়া (ক্রমিক | সময় | স্থান | শিরোনাম | বিবরণ) এই পেজে লাগবে না — Word থেকে সরাসরি কপি করে Filler-এ পেস্ট করলেই চলে। এই পেজ শুধু ছাপানো ফরম্যাটের জন্য।</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="foot">Word → Filler Converter v1.5 · ২০২৬-১২-০১ · CD Filler-এর সঙ্গী টুল<br>উদ্ভাবন: আজিজুর রহমান, সাব-ইন্সপেক্টর (নিরস্ত্র), সিটি সাইবার ক্রাইম ইনভেস্টিগেশন বিভাগ, ডিএমপি · উন্নয়ন সহযোগী: Muse (Meta)</div>
+</div>
+
+<script>
+'use strict';
+/* ================= রূপান্তরের মূল logic (word2filler.py-এর হুবহু port) ================= */
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+function bn2en(s) { return String(s).replace(/[০-৯]/g, d => String(BN_DIGITS.indexOf(d))); }
+function en2bn(s) { return String(s).replace(/[0-9]/g, d => BN_DIGITS[+d]); }
+function decompose(s) {
+  return String(s).replace(/\u09df/g, 'য\u09bc').replace(/\u09dc/g, 'ড\u09bc').replace(/\u09dd/g, 'ঢ\u09bc');
+}
+function detectText(s) { return decompose(s).replace(/[\u200c\u200d]/g, ''); }
+
+const MONTHS = {};
+[['জানুয়ারি',1],['জানুয়ারী',1],['জানু',1],['ফেব্রুয়ারি',2],['ফেব্রুয়ারী',2],['ফেব্রু',2],
+ ['মার্চ',3],['এপ্রিল',4],['এপ্রি',4],['মে',5],['জুন',6],['জুলাই',7],['জুলা',7],
+ ['আগস্ট',8],['আগষ্ট',8],['আগ',8],['সেপ্টেম্বর',9],['সেপ্টে',9],
+ ['অক্টোবর',10],['অক্টো',10],['নভেম্বর',11],['নভে',11],['ডিসেম্বর',12],['ডিসে',12]
+].forEach(([k, v]) => { MONTHS[decompose(k)] = v; });
+const MONTH_RE = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|');
+
+function parseBnDate(text) {           // '০৭ এপ্রিল, ২০২৫' -> [7, 4, 2025] | null
+  const t = bn2en(text);
+  const m = t.match(new RegExp('(\\d{1,2})\\s*(' + MONTH_RE + ')\\s*,?\\s*(\\d{4})'));
+  if (!m) return null;
+  return [parseInt(m[1], 10), MONTHS[m[2]], parseInt(m[3], 10)];
+}
+function isSerial(s) {
+  const x = String(s).trim().replace(/[।.)]+$/, '').trim();
+  return /^[০-৯0-9]{1,4}$/.test(x);
+}
+function splitAfter(text, marker) {
+  const i = text.indexOf(marker);
+  return i >= 0 ? text.slice(i + marker.length) : null;
+}
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+/* ছাপানো সিডি: পুরো সিডি (হেডার + এন্ট্রি) একটাই টেবিলে থাকে */
+function convertCDs(items) {
+  const made = [];
+  let current = null;                    // fallback: হেডার/এন্ট্রি আলাদা টেবিলে এলে
+  for (const it of items) {
+    if (it.type !== 'tbl') continue;
+    const rows = it.rows.map(r => r.map(decompose));
+    let no = null, date = null, fir = null;
+    for (const r of rows) {
+      const rowtext = detectText(r.join(' '));
+      if (rowtext.includes(decompose('কেস্ ডাইরীর নং'))) {
+        for (const c of r) {
+          const dc = detectText(c);
+          const m = dc.match(/নং-\s*([০-৯0-9]+)/);
+          if (m && no === null) no = parseInt(bn2en(m[1]), 10);
+          const d = parseBnDate(dc);
+          if (d && date === null) date = d;
+        }
+      }
+      if (rowtext.includes(decompose('মামলার সূত্র'))) {
+        for (const c of r) {
+          const mf = detectText(c).match(/এফ\s?আই\s?আর নং-\s*([০-৯0-9/]+)/);
+          if (mf && fir === null) fir = bn2en(mf[1]).replace(/\//g, '-');
+        }
+      }
+    }
+    if (no !== null) current = { no, date, fir };
+    let hdrIdx = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (detectText(rows[i].join(' ')).includes(decompose('লিপিবদ্ধ করণের নং'))) { hdrIdx = i; break; }
+    }
+    if (hdrIdx < 0) continue;
+    const entries = [];
+    for (const r of rows.slice(hdrIdx + 1)) {
+      if (r.length < 4) continue;
+      const lines = r[0].split('\n').map(x => x.trim()).filter(x => x !== '');
+      if (!lines.length || !isSerial(lines[0])) continue;
+      entries.push([
+        lines[0].replace(/[।.)]+$/, ''),
+        lines.slice(1).join(' ').trim(),
+        r[1].replace(/\n/g, ' ').trim(),
+        r[2].replace(/\n/g, ' ').trim(),
+        r[3].trim(),
+      ]);
+    }
+    if (!entries.length || !current || current.no === null) continue;
+    made.push(formatCD(current, entries));
+    current = null;
+  }
+  return made;
+}
+
+/* একটা সিডির Filler-ফরম্যাট লেখা বানায় (docx ও text — দুই পথেই ব্যবহৃত) */
+function formatCD(cur, entries) {
+  const [d, mo, y] = cur.date || [0, 0, 0];
+  const pad = (n, l) => String(n).padStart(l, '0');
+  const dateBn = en2bn(pad(d, 2) + '/' + pad(mo, 2) + '/' + pad(y, 4));
+  const label = cur.fir ? 'FIR' + cur.fir : 'Case';
+  const fname = label + '_CD-' + en2bn(String(cur.no)) + '_' +
+                pad(y, 4) + '-' + pad(mo, 2) + '-' + pad(d, 2) + '.txt';
+  const out = [decompose('কেস ডায়েরী নং-') + en2bn(String(cur.no)) + ', তারিখ: ' + dateBn];
+  for (const e of entries) out.push(e.join(' | '));
+  return {
+    fname, text: out.join('\n') + '\n', cdNo: cur.no,
+    date: pad(d, 2) + '/' + pad(mo, 2) + '/' + pad(y, 4),
+    entries: entries.length, serials: entries.map(e => bn2en(e[0])),
+  };
+}
+
+function parseNumDate(text) {          // '০৫/১১/২০২৬' -> [5, 11, 2026] | null
+  const m = bn2en(text).match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  return (d >= 1 && d <= 31 && mo >= 1 && mo <= 12) ? [d, mo, y] : null;
+}
+function isTimeLike(s) {
+  return /^[০-৯0-9]{1,2}\s*[:.]\s*[০-৯0-9]{2}/.test(String(s).trim());
+}
+
+/* Word থেকে কপি করা লেখা (টেবিল পেস্ট) থেকে সিডি —
+   দুই আকারই চলে: (ক) tab-দিয়ে-ভাগ-করা সারি, (খ) প্রতি সেলে আলাদা লাইন */
+function convertCDsFromText(text) {
+  return text.includes('\t') ? convertCDsTSV(text) : convertCDsLineMode(text);
+}
+
+/* tab-ওয়ালা পেস্ট: tab = নতুন সেল, লাইন-ভাঙা = আগের সেলেরই পরের প্যারা —
+   এই নিয়মে এন্ট্রির আসল ৪টা সেল আবার সাজানো যায় (বহু-প্যারার স্থান/শিরোনামসহ) */
+function convertCDsTSV(text) {
+  const lines = text.split(/\r?\n/).map(ln => ln.split('\t').map(f => decompose(f.trim())));
+  const cds = [];
+  let cur = null, entries = [], pendingFir = null, tail = false;
+  const orphanEntries = [];
+  const TAIL = ['সমীপে পাঠান হইল', 'কিভাবে প্রেরিত হইল', 'ডায়রী শেষ', 'বাংলাদেশ ফরম নং'].map(decompose);
+  function joinedOf(i) { return detectText(lines[i].join(' ')); }
+  function headerAt(i) {
+    const joined = joinedOf(i);
+    if (!joined || (lines[i].length > 3)) return null;
+    const noM = joined.match(/নং-\s*([০-৯0-9]+)/);
+    if (!noM) return null;
+    const date = parseBnDate(joined) || parseNumDate(joined);
+    const marked = joined.length <= 120 &&
+      (joined.includes(decompose('ডায়েরী')) || joined.includes(decompose('কেস্')) ||
+       (joined.includes('তারিখ') && lines[i].length <= 2 && joined.length <= 60));
+    return (date && marked) ? { no: parseInt(bn2en(noM[1]), 10), date } : null;
+  }
+  function tailAt(i) {
+    const joined = joinedOf(i);
+    if (!joined) return false;
+    return lines[i].some(f => /^_{5,}$/.test(f)) || lines[i].some(f => f === 'স্বাক্ষর') ||
+           TAIL.some(mk => joined.includes(mk));
+  }
+  function entryStartAt(i) {
+    const f = lines[i];
+    if (!f || !f[0]) return false;
+    const comb = f[0].match(/^([০-৯0-9]{1,4})\s+(.+)$/);
+    if (comb && isSerial(comb[1]) && isTimeLike(comb[2])) return true;
+    if (!isSerial(f[0])) return false;
+    if (f.length >= 2 && isTimeLike(f[1])) return true;
+    if (f.length >= 4) return true;
+    if (f.length === 1) {
+      for (let j = i + 1; j < lines.length; j++) {
+        if (!lines[j].join('').trim()) continue;
+        return isTimeLike(lines[j][0]);
+      }
+    }
+    return false;
+  }
+  function gatherEntry(start) {
+    const cells = [...lines[start]];
+    let i = start + 1;
+    while (cells.length < 4 && i < lines.length) {
+      if (entryStartAt(i) || headerAt(i) || tailAt(i)) break;
+      const L = lines[i];
+      if (L.join('').trim()) {
+        cells[cells.length - 1] += '\n' + L[0];
+        for (const f of L.slice(1)) cells.push(f);
+      }
+      i++;
+    }
+    const extra = [];
+    while (i < lines.length) {
+      if (entryStartAt(i) || headerAt(i) || tailAt(i)) break;
+      const t = lines[i].filter(x => x !== '').join(' ');
+      if (t) extra.push(t);
+      i++;
+    }
+    let serial, time, place, title, bodyCore;
+    if (cells.length >= 5 && isTimeLike((cells[1] || '').trim())) {
+      // হাতে-বানানো ৫-কলাম টেবিল: ক্রমিক ও সময় আলাদা সেলে
+      serial = (cells[0] || '').replace(/\n/g, ' ').trim();
+      time = (cells[1] || '').trim();
+      place = (cells[2] || '').replace(/\n/g, ' ').trim();
+      title = (cells[3] || '').replace(/\n/g, ' ').trim();
+      bodyCore = cells.slice(4).join('\n');
+    } else {
+      // ছাপানো ফরম: ক্রমিক ও সময় একই সেলে
+      const c0 = (cells[0] || '').split('\n').map(s => s.trim()).filter(Boolean);
+      serial = c0[0] || '';
+      time = c0.slice(1).join(' ');
+      const comb = serial.match(/^([০-৯0-9]{1,4})\s+(.+)$/);
+      if (comb && isTimeLike(comb[2])) { serial = comb[1]; time = comb[2].trim(); }
+      place = (cells[1] || '').replace(/\n/g, ' ').trim();
+      title = (cells[2] || '').replace(/\n/g, ' ').trim();
+      bodyCore = cells[3] || '';
+    }
+    serial = serial.replace(/[।.)]+$/, '');
+    const body = (bodyCore + (extra.length ? '\n' + extra.join('\n') : '')).trim();
+    return { entry: [serial, time, place, title, body], next: i };
+  }
+  function flushCD() {
+    if (cur && entries.length) cds.push(formatCD(cur, entries));
+    else if (entries.length) for (const e of entries) orphanEntries.push(e);
+    entries = [];
+    cur = null;
+  }
+  let i = 0;
+  while (i < lines.length) {
+    if (!lines[i].join('').trim()) { i++; continue; }
+    if (!tail && entryStartAt(i)) {
+      const g = gatherEntry(i);
+      entries.push(g.entry);
+      i = g.next;
+      continue;
+    }
+    const h = headerAt(i);
+    if (h) {
+      flushCD();
+      cur = { no: h.no, date: h.date, fir: pendingFir };
+      tail = false;
+      i++;
+      continue;
+    }
+    if (tail || !entries.length) {
+      const mf = joinedOf(i).match(/এফ\s?আই\s?আর নং-\s*([০-৯0-9/]+)/);
+      if (mf) pendingFir = bn2en(mf[1]).replace(/\//g, '-');
+    }
+    if (!tail && entries.length && tailAt(i)) { tail = true; i++; continue; }
+    i++;
+  }
+  flushCD();
+  return { cds, orphans: orphanEntries.length,
+           orphanText: orphanEntries.length ? orphanEntries.map(e => e.join(' | ')).join('\n') + '\n' : '' };
+}
+
+function convertCDsLineMode(text) {
+  const rows = text.split(/\r?\n/).map(ln => ln.split('\t').map(f => decompose(f.trim())));
+  const cds = [];
+  let cur = null, entries = [], pendingFir = null, tail = false;
+  const orphanEntries = [];
+  let ent = null;   // তৈরি-হতে-থাকা এন্ট্রি: {parts:[serial,time,place,title], body:[], stage}
+  function flushEntry() {
+    if (!ent) return;
+    while (ent.parts.length < 4) ent.parts.push('');
+    entries.push([ent.parts[0], ent.parts[1], ent.parts[2], ent.parts[3], ent.body.join('\n').trim()]);
+    ent = null;
+  }
+  function flushCD() {
+    flushEntry();
+    if (cur && entries.length) cds.push(formatCD(cur, entries));
+    else if (entries.length) for (const e of entries) orphanEntries.push(e);
+    entries = [];
+    cur = null;
+  }
+  function startEntry(serial, time, rest) {
+    flushEntry();
+    ent = { parts: [serial, time || ''], body: [], stage: 2 };
+    for (const f of rest) {
+      if (ent.stage < 4) { ent.parts.push(f); ent.stage++; }
+      else ent.body.push(f);
+    }
+  }
+  const TAIL = ['সমীপে পাঠান হইল', 'কিভাবে প্রেরিত হইল', 'ডায়রী শেষ', 'বাংলাদেশ ফরম নং'].map(decompose);
+  for (let ri = 0; ri < rows.length; ri++) {
+    const row = rows[ri];
+    const joined = detectText(row.join(' '));
+    if (!joined) continue;
+    // --- সিডি হেডার লাইন? (ছাপানো 'নং- ৩, তারিখ- ০৭ এপ্রিল…' বা হাতে লেখা 'কেস ডায়েরী নং-৫, তারিখ: ০৫/১১/২০২৬')
+    const noM = joined.match(/নং-\s*([০-৯0-9]+)/);
+    if (noM && (!ent || ent.stage >= 4)) {
+      const date = parseBnDate(joined) || parseNumDate(joined);
+      const marked = joined.length <= 120 &&
+                     (joined.includes(decompose('ডায়েরী')) || joined.includes(decompose('কেস্')) ||
+                      (joined.includes('তারিখ') && row.length <= 2 && joined.length <= 60));
+      if (date && marked) {
+        flushCD();
+        cur = { no: parseInt(bn2en(noM[1]), 10), date, fir: pendingFir };
+        tail = false;
+        continue;
+      }
+    }
+    // --- FIR নম্বর (সূত্র এলাকা থেকে; ফাইলের নামের জন্য)
+    if (tail || !entries.length) {
+      const mf = joined.match(/এফ\s?আই\s?আর নং-\s*([০-৯0-9/]+)/);
+      if (mf) pendingFir = bn2en(mf[1]).replace(/\//g, '-');
+    }
+    // --- প্রেরণ/স্বাক্ষর অংশ শুরু হলে এন্ট্রি ধরা বন্ধ
+    if (!tail && (entries.length || ent)) {
+      const underscore = row.some(f => /^_{5,}$/.test(f));
+      if (underscore || row.some(f => f === 'স্বাক্ষর') || TAIL.some(mk => joined.includes(mk))) {
+        flushEntry();
+        tail = true;
+        continue;
+      }
+    }
+    if (tail) continue;
+    // --- এন্ট্রি শুরু?
+    const f0 = row[0] || '';
+    let started = false;
+    const comb = f0.match(/^([০-৯0-9]{1,4})\s+(.+)$/);
+    if (comb && isSerial(comb[1]) && isTimeLike(comb[2])) {
+      startEntry(comb[1], comb[2].trim(), row.slice(1));
+      started = true;
+    } else if (isSerial(f0) && row.length >= 2) {
+      if (isTimeLike(row[1])) { startEntry(f0.replace(/[।.)]+$/, ''), row[1], row.slice(2)); started = true; }
+      else if (row.length >= 4) { startEntry(f0.replace(/[।.)]+$/, ''), '', row.slice(1)); started = true; }
+    } else if (isSerial(f0) && row.length === 1) {
+      // serial একা লাইনে — পরের লাইনের শুরুতে সময় থাকলে সেটাই এন্ট্রি
+      let nx = null;
+      for (let j = ri + 1; j < rows.length; j++) if (rows[j].join('').trim()) { nx = rows[j]; break; }
+      if (nx && isTimeLike(nx[0])) {
+        startEntry(f0.replace(/[।.)]+$/, ''), nx[0], nx.slice(1));
+        ri = rows.indexOf(nx, ri + 1);
+        started = true;
+      }
+    }
+    if (started) continue;
+    // --- চলতি এন্ট্রির বাকি অংশ (স্থান/শিরোনাম slot, তারপর বিবরণ)
+    if (ent) {
+      if (ent.stage < 4) {
+        for (const f of row) {
+          if (!f) continue;
+          if (ent.stage < 4) { ent.parts.push(f); ent.stage++; }
+          else ent.body.push(f);
+        }
+      } else {
+        const line = row.filter(x => x !== '').join(' ');
+        if (line) ent.body.push(line);
+      }
+    }
+    // ent না থাকলে লাইনটা হেডার/অভিযুক্ত অংশের — উপেক্ষা
+  }
+  flushCD();
+  return { cds, orphans: orphanEntries.length,
+           orphanText: orphanEntries.length ? orphanEntries.map(e => e.join(' | ')).join('\n') + '\n' : '' };
+}
+
+/* পেস্ট করা লেখা থেকে ১৬১-এর প্যারা-তালিকা
+   (সূত্র লাইন ভেঙে গিয়ে থাকলে 'জবানবন্দি' পর্যন্ত জোড়া লাগায়) */
+function parasFromText(text) {
+  const raw = text.split(/\r?\n/);
+  const paras = [];
+  for (let i = 0; i < raw.length; i++) {
+    let ln = raw[i];
+    if (isSutraStart(ln.trim())) {
+      let guard = 0;
+      while (!ln.includes('জবানবন্দি') && i + 1 < raw.length && guard < 4) {
+        ln += ' ' + raw[++i].trim();
+        guard++;
+      }
+    }
+    paras.push({ type: 'p', text: ln });
+  }
+  return paras;
+}
+
+/* ছাপানো ১৬১: বিবৃতি শুরু হয় সূত্র প্যারাগ্রাফ থেকে
+   ("সাক্ষীর জবানবন্দি" শিরোনাম কারো কারো ক্ষেত্রে থাকে না) */
+function isSutraStart(p) {
+  const t = p.replace(/^[\s:ঃ।-]+/, '');
+  return t.startsWith('সূত্র') || t.startsWith('সুত্র') || /^.{0,15}সূত্র/.test(t) || /^.{0,15}সুত্র/.test(t);
+}
+function extractWitnessName(header) {
+  let m = header.match(/সাক্ষী\s+(.+?)\s+এর জবানবন্দি/);
+  if (m && !/পিতা|সাং-/.test(m[1]) && m[1].length <= 45) return { chunk: m[1], nameMissing: false };
+  m = header.match(/সাক্ষী[ঃ:.\-\s]+(.+?)(?:\(|,|পিতা|মাতা|স্বামী|বয়স|মোবাঃ|সাং-|এর জবানবন্দি)/);
+  if (m) {
+    const nm = m[1].trim();
+    const seg = header.slice(header.indexOf('সাক্ষী'));
+    return { chunk: seg.split(/\s+এর জবানবন্দি/)[0], name: nm, nameMissing: false };
+  }
+  const si = header.indexOf('সাক্ষী');
+  const chunk = si >= 0 ? header.slice(si + 'সাক্ষী'.length).split(/\s+এর জবানবন্দি/)[0] : header;
+  return { chunk, nameMissing: true };
+}
+function convert161(items) {
+  const paras = items.filter(it => it.type === 'p').map(it => decompose(it.text.trim()));
+  const blocks = [], witnesses = [];
+  let i = 0;
+  while (i < paras.length) {
+    const p = paras[i];
+    let headSkip = 0;
+    if (isSutraStart(p) && !p.includes('জবানবন্দি')) {
+      // সূত্র প্যারায় 'জবানবন্দি' নেই, কিন্তু পরের ছোট প্যারাটা শিরোনাম হলে সেটাই হেডার
+      for (let j = i + 1; j < Math.min(i + 3, paras.length); j++) {
+        if (!paras[j]) continue;
+        if (paras[j].includes('জবানবন্দি') && paras[j].length <= 80) { headSkip = j - i; break; }
+        break;
+      }
+    }
+    if (!(isSutraStart(p) && (p.includes('জবানবন্দি') || headSkip))) { i++; continue; }
+    const header = p;
+    const body = [];
+    let k = i + 1 + headSkip;
+    while (k < paras.length && !paras[k].startsWith('লিপিবদ্ধকারী') &&
+           !paras[k].startsWith('সাক্ষীর জবানবন্দি') &&
+           !isSutraStart(paras[k])) {
+      if (paras[k]) body.push(paras[k]);
+      if (paras[k].startsWith('এই আমার জবানবন্দি')) { k++; break; }
+      k++;
+    }
+    i = k;
+    const ex = extractWitnessName(header);
+    const chunk = ex.chunk;
+    const name = ex.nameMissing ? 'সাক্ষী' : (ex.name || chunk.split(/[,(]/)[0].trim());
+    const ageM = chunk.match(new RegExp(escRe(name) + '\\s*\\(([০-৯0-9]{1,3})\\)'));
+    const age = ageM ? ageM[1] : '';
+    let father = '';
+    const fm = chunk.match(/পিতা[-ঃ:]\s*(.+?)(?=,\s*(মাতা|মোবা|সাং|এ\/পি|বিপি|পেশা)|$)/);
+    if (fm) father = fm[1].trim();
+    let mother = '';
+    const mom = chunk.match(/মাতা[-ঃ:]\s*(.+?)(?=,\s*(পিতা|মোবা|সাং|এ\/পি|বিপি|পেশা)|$)/);
+    if (mom) mother = mom[1].trim();
+    let mobile = '', mm = null;
+    mm = chunk.match(/মোবা(?:ইল)?[-ঃ:]?\s*([০-৯0-9][০-৯0-9\- ]*)/);
+    if (mm) mobile = mm[1].trim();
+    let bp = '';
+    const bm = chunk.match(/বিপি[-ঃ:]\s*([০-৯0-9]+)/) || header.match(/বিপি[-ঃ:]\s*([০-৯0-9]+)/);
+    if (bm) bp = bm[1];
+    let present = '', permanent = '';
+    const sangM = chunk.match(/সাং[-ঃ:]/);
+    if (sangM) {
+      let rest = chunk.slice(sangM.index + sangM[0].length);
+      const cutM = rest.match(/,\s*(মোবা|পেশা)/);
+      if (cutM) rest = rest.slice(0, cutM.index);
+      if (rest.includes(', এ/পি')) {
+        const idx = rest.indexOf(', এ/পি');
+        permanent = rest.slice(0, idx).trim();
+        present = rest.slice(idx + ', এ/পি'.length).replace(/^[-ঃ:]?\s*সাং[-ঃ:]/, '').trim();
+      } else {
+        permanent = rest.trim();
+        present = permanent;
+      }
+    } else if (mobile && mm) {
+      present = chunk.slice(mm.index + mm[0].length).replace(/^[\s,]+/, '').trim();
+    }
+    const lines = [decompose('নাম: ') + name];
+    if (father) lines.push(decompose('পিতা: ') + father);
+    if (mother) lines.push(decompose('মাতা: ') + mother);
+    if (age) lines.push(decompose('বয়স: ') + age);
+    if (bp) lines.push(decompose('বিপি: ') + bp);
+    if (mobile) lines.push(decompose('মোবাইল: ') + mobile);
+    if (present) lines.push(decompose('বর্তমান ঠিকানা: ') + present);
+    if (permanent) lines.push(decompose('স্থায়ী ঠিকানা: ') + permanent);
+    lines.push(decompose('জবানবন্দি:'));
+    for (const b of body) lines.push(b);
+    blocks.push(lines.join('\n'));
+    witnesses.push({
+      name, age, mobileEn: bn2en(mobile).replace(/[-\s]/g, ''),
+      stmtChars: body.reduce((a, b) => a + b.length, 0),
+      nameMissing: !!ex.nameMissing,
+    });
+  }
+  return { blocks, witnesses };
+}
+
+/* ================= .docx খোলা (ZIP reader + XML) ================= */
+async function unzipEntry(buf, wanted) {
+  const dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 22 - 65536); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('ফাইলটা .docx (ZIP) মনে হচ্ছে না');
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const csize = dv.getUint32(off + 20, true);
+    const nlen = dv.getUint16(off + 28, true);
+    const elen = dv.getUint16(off + 30, true);
+    const clen = dv.getUint16(off + 32, true);
+    const lhofs = dv.getUint32(off + 42, true);
+    const name = dec.decode(new Uint8Array(buf, off + 46, nlen));
+    if (name === wanted) {
+      const lnlen = dv.getUint16(lhofs + 26, true);
+      const lelen = dv.getUint16(lhofs + 28, true);
+      const data = new Uint8Array(buf, lhofs + 30 + lnlen + lelen, csize);
+      if (method === 0) return data;
+      if (method === 8) {
+        if (typeof DecompressionStream === 'undefined')
+          throw new Error('এই ব্রাউজারে docx খোলা যাচ্ছে না — Chrome-এর নতুন সংস্করণ ব্যবহার করুন');
+        const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      throw new Error('অজানা compression (' + method + ')');
+    }
+    off += 46 + nlen + elen + clen;
+  }
+  throw new Error(wanted + ' পাওয়া যায়নি — এটা কি আসলেই Word ফাইল?');
+}
+
+function elKids(el, name) { return [...el.children].filter(c => c.localName === name); }
+function elDesc(el, name) {
+  const out = [];
+  (function walk(n) { for (const c of n.children) { if (c.localName === name) out.push(c); walk(c); } })(el);
+  return out;
+}
+function paraText(p) {
+  let out = '';
+  const tw = document.createTreeWalker(p, NodeFilter.SHOW_ELEMENT);
+  let node;
+  while ((node = tw.nextNode())) {
+    if (node.localName === 't') out += node.textContent || '';
+    else if (node.localName === 'br' || node.localName === 'cr') out += '\n';
+    else if (node.localName === 'tab') out += '\t';
+  }
+  return out;
+}
+function cellText(tc) {
+  // descendant paragraphs: ক্রমিক/সময়ের সেলের ভেতরে nested table থাকে
+  return elDesc(tc, 'p').map(p => paraText(p).trim()).filter(x => x !== '').join('\n');
+}
+function tableRows(tbl) {
+  return elKids(tbl, 'tr').map(tr => elKids(tr, 'tc').map(cellText));
+}
+function bodyItems(doc) {
+  const body = elKids(doc.documentElement, 'body')[0];
+  const items = [];
+  for (const child of body.children) {
+    if (child.localName === 'p') items.push({ type: 'p', text: paraText(child) });
+    else if (child.localName === 'tbl') items.push({ type: 'tbl', rows: tableRows(child) });
+  }
+  return items;
+}
+
+/* ================= UI ================= */
+function download(name, text) {
+  downloadBlob(name, new Blob([text], { type: 'text/plain;charset=utf-8' }));
+}
+function downloadBlob(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+/* ছোট ZIP writer (store method, UTF-8 নাম) — বাছাই করা ফাইলগুলো একসাথে নামাতে */
+const CRC_TABLE = (() => {
+  const t = [];
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t.push(c >>> 0);
+  }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {           // files: [{name, text}] -> Blob (zip)
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const nameB = enc.encode(f.name);
+    const data = enc.encode(f.text);
+    const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true);
+    lh.setUint16(4, 20, true);
+    lh.setUint16(6, 0x0800, true);            // UTF-8 filename
+    lh.setUint16(12, 0x21, true);             // DOS date 1980-01-01
+    lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true);
+    lh.setUint32(22, data.length, true);
+    lh.setUint16(26, nameB.length, true);
+    chunks.push(new Uint8Array(lh.buffer), nameB, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true);
+    ch.setUint16(4, 20, true);
+    ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true);
+    ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true);
+    ch.setUint32(24, data.length, true);
+    ch.setUint16(28, nameB.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nameB);
+    offset += 30 + nameB.length + data.length;
+  }
+  let cdSize = 0;
+  for (const c of central) cdSize += c.length;
+  const eo = new DataView(new ArrayBuffer(22));
+  eo.setUint32(0, 0x06054b50, true);
+  eo.setUint16(8, files.length, true);
+  eo.setUint16(10, files.length, true);
+  eo.setUint32(12, cdSize, true);
+  eo.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(eo.buffer)], { type: 'application/zip' });
+}
+async function copyText(t, btn) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  if (btn) {
+    const old = btn.textContent;
+    btn.textContent = 'কপি হয়েছে ✓';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  }
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function card(title, meta, warn, text, dlName, withSel) {
+  const c = el('div', 'card');
+  let cb = null;
+  if (withSel) {
+    const lab = el('label', 'sel');
+    cb = document.createElement('input');
+    cb.type = 'checkbox';
+    lab.appendChild(cb);
+    lab.appendChild(document.createTextNode('বাছাই করুন (একসাথে ZIP নিতে)'));
+    c.appendChild(lab);
+  }
+  c.appendChild(el('div', 'fname', title));
+  const m = el('div', 'meta', meta);
+  if (warn) { const w = el('span', 'warn', ' ⚠ ' + warn); m.appendChild(w); }
+  c.appendChild(m);
+  const bCopy = el('button', '', 'কপি');
+  bCopy.addEventListener('click', () => copyText(text, bCopy));
+  const bDl = el('button', 'ghost', 'ডাউনলোড .txt');
+  bDl.addEventListener('click', () => download(dlName, text));
+  c.appendChild(bCopy); c.appendChild(bDl);
+  const det = el('details');
+  det.appendChild(el('summary', '', 'লেখা দেখুন'));
+  det.appendChild(el('pre', '', text));
+  c.appendChild(det);
+  return { el: c, cb };
+}
+function renderResults(section, cds, w161, srcName, orphanText) {
+  const st = section.querySelector('.status');
+  if (!cds.length && !w161.blocks.length && !orphanText) {
+    st.className = 'status err';
+    st.textContent = 'এই ফাইলে ছাপানো ফরম্যাটের সিডি বা ১৬১ পাইনি। হাতে বানানো টেবিলের খসড়া হলে Word থেকে সরাসরি কপি করে Filler-এ পেস্ট করলেই চলবে।';
+    return;
+  }
+  st.textContent = cds.length + 'টি সিডি, ' + w161.blocks.length + ' জন সাক্ষীর ১৬১ পাওয়া গেছে।';
+  if (orphanText) {
+    const n = orphanText.split('\n').filter(x => x.trim()).length;
+    const oc = card('✂️ হেডারছাড়া এন্ট্রি',
+      en2bn(String(n)) + 'টি এন্ট্রি — পেস্টে সিডি নম্বর/তারিখ ছিল না; শুধু এন্ট্রিগুলো (CDMS-এ সিডি তৈরি থাকলে Filler-এ সরাসরি বসানো যাবে)',
+      '', orphanText, 'CD_entries_only.txt', false);
+    section.appendChild(oc.el);
+  }
+  const withSel = (cds.length + w161.blocks.length) > 1;
+  const items = [];
+  let countSpan = null, zipBtn = null;
+  function updateCount() {
+    if (!countSpan) return;
+    const nCd = items.filter(x => x.kind === 'cd' && x.cb.checked).length;
+    const nW = items.filter(x => x.kind === 'wit' && x.cb.checked).length;
+    countSpan.textContent = 'বাছাই: ' + en2bn(String(nCd)) + 'টি সিডি, ' + en2bn(String(nW)) + 'জন সাক্ষী';
+    zipBtn.disabled = (nCd + nW) === 0;
+  }
+  function pickrow(kind, label) {
+    const row = el('div', 'pickrow');
+    row.appendChild(document.createTextNode(label + ' '));
+    const defs = [['1', 'শেষের ১টি'], ['2', 'শেষের ২টি'], ['3', 'শেষের ৩টি'], ['all', 'সবগুলো'], ['0', 'কোনোটিই না']];
+    for (const [n, txt] of defs) {
+      const b = el('button', 'ghost', txt);
+      b.dataset.kind = kind;
+      b.dataset.n = n;
+      b.addEventListener('click', () => {
+        const mine = items.filter(x => x.kind === kind);
+        let want;
+        if (n === 'all') want = mine;
+        else if (n === '0') want = [];
+        else want = mine.slice(-parseInt(n, 10));
+        for (const x of mine) x.cb.checked = want.includes(x);
+        updateCount();
+      });
+      row.appendChild(b);
+    }
+    return row;
+  }
+  if (cds.length > 1) section.appendChild(pickrow('cd', 'সিডি বাছাই:'));
+  for (const cd of cds) {
+    let warn = '';
+    for (let i = 0; i < cd.serials.length; i++)
+      if (cd.serials[i] !== String(i + 1)) { warn = 'ক্রমিক ১ থেকে পরপর মিলছে না — Filler-এ যাচাইয়ে ধরা পড়বে'; break; }
+    const built = card('📘 ' + cd.fname,
+      'কেস ডায়েরী নং-' + en2bn(String(cd.cdNo)) + ' · তারিখ: ' + en2bn(cd.date) + ' · এন্ট্রি: ' + en2bn(String(cd.entries)) + 'টি',
+      warn, cd.text, cd.fname, withSel);
+    section.appendChild(built.el);
+    if (built.cb) {
+      items.push({ kind: 'cd', fname: cd.fname, text: cd.text, cb: built.cb });
+      built.cb.addEventListener('change', updateCount);
+    }
+  }
+  if (w161.blocks.length > 1) section.appendChild(pickrow('wit', 'সাক্ষী বাছাই:'));
+  w161.blocks.forEach((b, i) => {
+    const w = w161.witnesses[i];
+    const built = card('🗣 ' + w.name,
+      'মোবাইল: ' + (w.mobileEn ? en2bn(w.mobileEn) : '—') + (w.age ? ' · বয়স: ' + w.age : ''),
+      '', b, '161_' + w.name.replace(/[\\/:*?"<>|]/g, '_') + '.txt', withSel);
+    section.appendChild(built.el);
+    if (built.cb) {
+      items.push({ kind: 'wit', fname: '161_Blocks.txt', text: b, cb: built.cb });
+      built.cb.addEventListener('change', updateCount);
+    }
+  });
+  if (w161.blocks.length > 1) {
+    const bAll = el('button', 'ghost', 'সব ১৬১ ব্লক এক ফাইলে ডাউনলোড (161_Blocks.txt)');
+    bAll.style.marginTop = '10px';
+    bAll.addEventListener('click', () => download('161_Blocks.txt', w161.blocks.join('\n\n') + '\n'));
+    section.appendChild(bAll);
+  }
+  if (withSel) {
+    const row = el('div', 'actrow');
+    zipBtn = el('button', '', 'বাছাই করা ফাইলগুলো ZIP ডাউনলোড');
+    zipBtn.disabled = true;
+    zipBtn.addEventListener('click', () => {
+      const files = [];
+      for (const x of items) if (x.kind === 'cd' && x.cb.checked) files.push({ name: x.fname, text: x.text });
+      const wb = items.filter(x => x.kind === 'wit' && x.cb.checked).map(x => x.text);
+      if (wb.length) files.push({ name: '161_Blocks.txt', text: wb.join('\n\n') + '\n' });
+      if (!files.length) return;
+      downloadBlob((srcName || 'converted').replace(/\.docx$/i, '') + '_selected.zip', zipStore(files));
+    });
+    countSpan = el('span', '', '');
+    row.appendChild(zipBtn);
+    row.appendChild(document.createTextNode(' '));
+    row.appendChild(countSpan);
+    section.appendChild(row);
+    updateCount();
+  }
+}
+function updateClearBar() {
+  const bar = document.getElementById('clearBar');
+  if (bar) bar.style.display = document.querySelectorAll('#results .fileblock').length ? 'block' : 'none';
+}
+function makeSection(title, statusText) {
+  const section = el('div', 'fileblock');
+  const head = el('div', 'secthead');
+  head.appendChild(el('h2', '', title));
+  const del = el('button', 'delbtn', '✕ মুছুন');
+  del.type = 'button';
+  del.addEventListener('click', () => { section.remove(); updateClearBar(); });
+  head.appendChild(del);
+  section.appendChild(head);
+  section.appendChild(el('div', 'status', statusText || ''));
+  return section;
+}
+async function processFile(file, results) {
+  const section = makeSection('📄 ' + file.name, 'পড়া হচ্ছে…');
+  results.appendChild(section);
+  updateClearBar();
+  try {
+    const buf = await file.arrayBuffer();
+    const xmlBytes = await unzipEntry(buf, 'word/document.xml');
+    const xml = new TextDecoder('utf-8').decode(xmlBytes);
+    const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    if (doc.querySelector('parsererror')) throw new Error('Word ফাইলের XML পড়া যায়নি');
+    const items = bodyItems(doc);
+    renderResults(section, convertCDs(items), convert161(items), file.name);
+  } catch (e) {
+    const st = section.querySelector('.status');
+    st.className = 'status err';
+    st.textContent = '⚠ সমস্যা: ' + e.message;
+  }
+}
+if (typeof document !== 'undefined' && document.getElementById('drop')) {
+  const drop = document.getElementById('drop');
+  const input = document.getElementById('fileInput');
+  const results = document.getElementById('results');
+  drop.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => {
+    for (const f of input.files) processFile(f, results);
+    input.value = '';
+  });
+  ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.add('over');
+  }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.remove('over');
+  }));
+  drop.addEventListener('drop', e => {
+    for (const f of e.dataTransfer.files) processFile(f, results);
+  });
+  const clearAllBtn = document.getElementById('clearAllBtn');
+  if (clearAllBtn) clearAllBtn.addEventListener('click', () => {
+    if (!document.querySelectorAll('#results .fileblock').length) return;
+    if (!window.confirm('সব রূপান্তর ফলাফল মুছে যাবে। নিশ্চিত?')) return;
+    document.getElementById('results').innerHTML = '';
+    updateClearBar();
+  });
+  const pasteBtn = document.getElementById('pasteBtn');
+  const pasteText = document.getElementById('pasteText');
+  const pasteMsg = document.getElementById('pasteMsg');
+  pasteBtn.addEventListener('click', () => {
+    const text = pasteText.value;
+    pasteMsg.className = 'status';
+    if (!text.trim()) { pasteMsg.textContent = 'আগে বাক্সে লেখা পেস্ট করুন।'; return; }
+    const w = convert161(parasFromText(text));
+    const res = convertCDsFromText(text);
+    if (!res.cds.length && !w.blocks.length && !res.orphanText) {
+      pasteMsg.className = 'status err';
+      if (text.includes('জবানবন্দি:') || /\S+\s*\|\s*\S+/.test(text)) {
+        pasteMsg.className = 'status';
+        pasteMsg.textContent = 'এটা ইতিমধ্যে Filler ফরম্যাটে আছে — সরাসরি CD Filler-এ পেস্ট করলেই চলবে, রূপান্তর লাগবে না।';
+      } else {
+        pasteMsg.textContent = 'এই লেখায় ছাপানো ফরম্যাটের সিডি বা ১৬১ পাইনি। সিডি হলে সূত্রসহ পুরো টেবিলটা, জবানবন্দি হলে সূত্র লাইনসহ পুরোটা কপি করুন।';
+      }
+      return;
+    }
+    const section = makeSection('✂️ পেস্ট করা লেখা', '');
+    results.appendChild(section);
+    updateClearBar();
+    renderResults(section, res.cds, w, 'pasted', res.orphanText);
+    pasteMsg.textContent = 'হয়ে গেছে — নিচে কার্ডগুলো দেখুন।';
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { convertCDs, convert161, convertCDsFromText, parasFromText, bn2en, en2bn, decompose, zipStore, renderResults };
+}
+</script>
+</body>
+</html>
